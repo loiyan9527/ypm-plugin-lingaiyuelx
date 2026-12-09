@@ -111,7 +111,7 @@ export async function playlist({ id }) {
   const rows = [];
   let total = 0;
   for (let begin = 0; begin < PLAYLIST_MAX; begin += 300) {
-    const data = await withRetry(() => cgi('music.srfDissInfo.DissInfo', { ...params, song_begin: begin, song_num: 300, onlysonglist: begin ? 1 : 0 }));
+    const data = await withRetry(() => cgi('music.srfDissInfo.DissInfo', 'CgiGetDiss', { ...params, song_begin: begin, song_num: 300, onlysonglist: begin ? 1 : 0 }));
     const page = data.cdlist?.[0] || data;
     if (!info) info = page;
     const list = model.list(page.songlist);
