@@ -1,0 +1,4 @@
+# shell 脚本必须保持 LF，否则在 Git Bash 里执行会报 "'\r': command not found"
+*.sh text eol=lf
+*.bat text eol=crlf
+*.py text eol=lf
