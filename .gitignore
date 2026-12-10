@@ -4,6 +4,10 @@ dist/
 
 # 测试与临时
 test/
+!test/
+test/*
+!test/stream-errors.test.mjs
+!test/qq-track-availability.test.mjs
 *.bak
 _tmp*
 _*.mjs

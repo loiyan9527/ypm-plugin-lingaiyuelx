@@ -429,9 +429,20 @@ export async function comments({ id: value, sort = 'new', offset = 0 } = {}) {
 
 /**
  * 播放：先走官方链路，官方判为 unavailable 时才回落第三方。
- * 回落失败仍然抛原始错误，让用户看到「需要会员」而不是「未知错误」。
+ * 最终失败保留原错误说明并标记为 unavailable，让宿主提示并自动跳过。
  */
-export async function stream({ id: value, quality = 'high' }) {
+export async function stream(options) {
+  try {
+    return await resolveStream(options);
+  } catch (error) {
+    const message = typeof error?.message === 'string' && error.message
+      ? error.message
+      : typeof error === 'string' && error ? error : t('歌曲无法播放');
+    throw Object.assign(new Error(message), { code: 'unavailable' });
+  }
+}
+
+async function resolveStream({ id: value, quality = 'high' }) {
   const { provider, api, id } = target(value);
   try {
     const result = await api.stream({ id, quality });

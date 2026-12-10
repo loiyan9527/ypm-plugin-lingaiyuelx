@@ -5,6 +5,12 @@ export const list = (value) => Array.isArray(value) ? value : [];
 export const clean = (value) => String(value || '').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 const image = (value) => /^https?:\/\//.test(value || '') ? value.replace(/^http:/, 'https:') : '';
 const cover = (type, mid) => mid ? `https://y.gtimg.cn/music/photo_new/${type}R500x500M000${encodeURIComponent(mid)}.jpg` : '';
+function requiresPaidPlay(value) {
+  const payPlay = value.pay?.pay_play ?? value.pay?.payplay ?? value.pay_play ?? value.payplay;
+  if (payPlay === undefined || payPlay === null || payPlay === '') return false;
+  const flag = Number(payPlay);
+  return Number.isFinite(flag) && flag > 0;
+}
 export const songCache = new Map();
 
 export function artist(value = {}) {
@@ -22,10 +28,11 @@ export function track(raw = {}) {
   const value = raw.songInfo || raw.song_info || raw.musicData || raw;
   const id = String(value.mid || value.songmid || value.songMid || value.id || value.songid || '');
   if (id) { songCache.delete(id); songCache.set(id, value); while (songCache.size > 512) songCache.delete(songCache.keys().next().value); }
+  const officialUnavailable = !id || value.status === -1 || requiresPaidPlay(value);
   return {
     id, name: clean(value.title || value.name || value.songname) || t('未知歌曲'), artists: list(value.singer || value.singers).map(artist),
     album: album(value.album || { mid: value.albummid, name: value.albumname }), duration: Number(value.interval || value.duration || 0) * 1000,
-    url: `https://y.qq.com/n/ryqq/songDetail/${encodeURIComponent(id)}`, unavailable: playable(!id || value.status === -1),
+    url: `https://y.qq.com/n/ryqq/songDetail/${encodeURIComponent(id)}`, unavailable: playable(officialUnavailable),
   };
 }
 export function playlist(value = {}, mine = false) {

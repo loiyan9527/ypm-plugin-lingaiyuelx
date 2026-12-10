@@ -68,6 +68,8 @@ http://127.0.0.1:47800
 ## 洛雪音源
 
 官方接口拿不到音频时（要会员、地区无版权），插件会用你导入的洛雪音源取址。
+所有取址方式都失败时（包括网络或服务端错误），播放器会提示歌曲不可用并自动跳过；洛雪回落成功则照常播放。
+QQ 歌曲列表中明确标为 VIP/付费或不可用的歌曲会置灰；开启洛雪回落时仍可点击尝试回落。
 
 **导入**：控制台「洛雪音源导入」，填名字 + 网络地址或选本地 `.js` 文件。脚本在启动时上报 `inited` 前后都行：同步发的立刻导入，需要先 `await` 拉配置或用 `setTimeout` 晚一步发的，插件会等最多 2 秒再判定，超时才算「没有完成初始化」。
 
@@ -142,6 +144,8 @@ node --experimental-vm-modules test/signout.test.mjs
 node --experimental-vm-modules test/removed.test.mjs   # 账号删除的墓碑与登录失效标记
 node --experimental-vm-modules test/quality.test.mjs   # 音质设置是否真的传到两个平台和洛雪
 node --experimental-vm-modules test/manifest.test.mjs  # 插件清单、音质选项、文档一致性
+node --experimental-vm-modules test/stream-errors.test.mjs # 播放取址失败时自动跳过
+node --experimental-vm-modules test/qq-track-availability.test.mjs # QQ VIP/不可用歌曲置灰策略
 ```
 
 打包：`python3 package.py`，产物在 `dist/`。
@@ -169,6 +173,11 @@ locales/                 9 种语言
 ```
 
 ## 更新记录
+
+### 0.3.7
+
+- 播放取址最终失败时保留错误提示并自动跳过下一首，包括网络和服务端错误
+- QQ 歌曲列表按 VIP/付费与不可用标记置灰；开启洛雪回落时仍可点击尝试
 
 ### 0.3.6
 
